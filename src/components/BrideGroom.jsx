@@ -50,7 +50,7 @@ const PersonCard = ({ photo, scriptName, fullName, role, parents, igUrl, delay }
           border: '1px solid rgba(201,168,76,0.3)',
         }} />
         {/* Photo */}
-        <div style={{
+        <div className="bride-groom-photo" style={{
           width: '180px',
           height: '180px',
           borderRadius: '50%',

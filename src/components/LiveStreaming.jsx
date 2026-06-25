@@ -11,7 +11,7 @@ const LiveStreaming = () => {
       justifyContent: 'center',
     }}>
       {/* Dark background with photo overlay */}
-      <div style={{
+      <div className="parallax-bg" style={{
         position: 'absolute', inset: 0,
         backgroundImage: 'url("https://studio.goodchoice.id/wp-content/uploads/2025/10/Martiana-A36-scaled-1-683x1024.jpg")',
         backgroundSize: 'cover',

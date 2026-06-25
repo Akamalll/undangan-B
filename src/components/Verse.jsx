@@ -103,10 +103,10 @@ const Verse = () => {
           }}
         >
           {/* Left swirl */}
-          <div style={{ flexShrink: 0, opacity: 0.8 }}>
+          <div className="verse-swirl-left" style={{ flexShrink: 0, opacity: 0.8 }}>
             <JavaneseSwirl width={55} height={110} color="rgba(201,168,76,0.45)" />
           </div>
-          <div style={{
+          <div className="verse-photo-container" style={{
             width: '230px',
             height: '290px',
             borderRadius: '140px 140px 20px 20px',
@@ -142,7 +142,7 @@ const Verse = () => {
           }} />
 
           {/* Right swirl */}
-          <div style={{ flexShrink: 0, opacity: 0.8 }}>
+          <div className="verse-swirl-right" style={{ flexShrink: 0, opacity: 0.8 }}>
             <JavaneseSwirl width={55} height={110} color="rgba(201,168,76,0.45)" flip />
           </div>
         </motion.div>

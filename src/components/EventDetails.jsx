@@ -211,7 +211,7 @@ const EventDetails = () => {
         </motion.div>
 
         {/* Event Cards */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', alignItems: 'center' }}>
+        <div className="event-cards-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '2rem', alignItems: 'center' }}>
           <EventCard
             icon={
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">

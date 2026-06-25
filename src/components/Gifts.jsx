@@ -136,7 +136,7 @@ const Gifts = () => {
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', paddingTop: '0.5rem' }}>
                 {/* Bank account cards */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div className="gifts-bank-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   {bankAccounts.map((acc) => (
                     <motion.div
                       key={acc.id}

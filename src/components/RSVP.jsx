@@ -1,6 +1,97 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FloralCorner, FloralDivider, ParangBorder, KawungPattern } from './Ornaments';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from '../firebase';
+
+// Defined OUTSIDE RSVP to prevent re-creation on every render
+// (which would cause input to lose focus on each keystroke)
+const AttendanceOption = ({ value, label, icon, isSelected, onChange }) => (
+  <label
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: '14px',
+      padding: '14px 18px',
+      background: isSelected
+        ? 'linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.06))'
+        : 'rgba(255,255,255,0.5)',
+      border: `1.5px solid ${isSelected ? 'rgba(201,168,76,0.6)' : 'rgba(201,168,76,0.15)'}`,
+      borderRadius: '12px',
+      cursor: 'pointer',
+      transition: 'all 0.3s',
+      userSelect: 'none',
+    }}
+  >
+    <input
+      type="radio"
+      name="attendance"
+      value={value}
+      checked={isSelected}
+      onChange={onChange}
+      required
+      style={{ display: 'none' }}
+    />
+    {/* Custom radio circle */}
+    <div style={{
+      width: '20px',
+      height: '20px',
+      borderRadius: '50%',
+      border: `2px solid ${isSelected ? 'var(--color-gold)' : 'rgba(201,168,76,0.35)'}`,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+      transition: 'all 0.3s',
+      background: isSelected ? 'rgba(201,168,76,0.1)' : 'transparent',
+    }}>
+      {isSelected && (
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          style={{
+            width: '10px',
+            height: '10px',
+            borderRadius: '50%',
+            background: 'var(--color-gold)',
+          }}
+        />
+      )}
+    </div>
+
+    {/* Icon */}
+    <span style={{ fontSize: '1.3rem' }}>{icon}</span>
+
+    <span style={{
+      fontFamily: 'var(--font-body)',
+      fontSize: '0.9rem',
+      color: isSelected ? 'var(--color-primary)' : 'var(--color-text-medium)',
+      fontWeight: isSelected ? '600' : '400',
+      transition: 'all 0.3s',
+      flex: 1,
+    }}>
+      {label}
+    </span>
+  </label>
+);
+
+const InputField = ({ label, id, children }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+    <label
+      htmlFor={id}
+      style={{
+        fontFamily: 'var(--font-serif)',
+        fontSize: '0.6rem',
+        letterSpacing: '3px',
+        textTransform: 'uppercase',
+        color: 'var(--color-gold-dark)',
+      }}
+    >
+      {label}
+    </label>
+    {children}
+  </div>
+);
 
 const RSVP = () => {
   const [name, setName] = useState('');
@@ -8,103 +99,46 @@ const RSVP = () => {
   const [attendance, setAttendance] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const humanizeFirestoreError = (err) => {
+    const code = typeof err?.code === 'string' ? err.code : '';
+    if (code === 'permission-denied') return 'Akses Firestore ditolak (permission-denied). Cek Rules Firestore agar mengizinkan write ke koleksi rsvps.';
+    if (code === 'unavailable') return 'Firebase sedang tidak bisa diakses (unavailable). Coba lagi beberapa saat.';
+    if (code === 'failed-precondition') return 'Gagal karena precondition. Pastikan Firestore Database sudah dibuat & aktif di Firebase Console.';
+    if (code === 'not-found') return 'Firestore belum ditemukan. Pastikan Firestore Database sudah diaktifkan.';
+    if (code === 'invalid-argument') return 'Data yang dikirim tidak valid (invalid-argument).';
+    return 'Gagal mengirim RSVP. Coba lagi ya.';
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name || !attendance) return;
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    setError('');
+
+    try {
+      if (db && isFirebaseConfigured) {
+        const guests = guestsCount === '4+' ? 4 : Number(guestsCount);
+        await addDoc(collection(db, 'rsvps'), {
+          name: name.trim(),
+          guestsCount: Number.isFinite(guests) ? guests : 1,
+          attendance,
+          createdAt: serverTimestamp(),
+        });
+      } else {
+        await new Promise((r) => setTimeout(r, 900));
+      }
+
       setSubmitted(true);
-    }, 1200);
+    } catch (err) {
+      setError(humanizeFirestoreError(err));
+      // eslint-disable-next-line no-console
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
-
-  const AttendanceOption = ({ value, label, icon, isSelected, onChange }) => (
-    <label
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '14px',
-        padding: '14px 18px',
-        background: isSelected
-          ? 'linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.06))'
-          : 'rgba(255,255,255,0.5)',
-        border: `1.5px solid ${isSelected ? 'rgba(201,168,76,0.6)' : 'rgba(201,168,76,0.15)'}`,
-        borderRadius: '12px',
-        cursor: 'pointer',
-        transition: 'all 0.3s',
-        userSelect: 'none',
-      }}
-    >
-      <input
-        type="radio"
-        name="attendance"
-        value={value}
-        checked={isSelected}
-        onChange={onChange}
-        required
-        style={{ display: 'none' }}
-      />
-      {/* Custom radio circle */}
-      <div style={{
-        width: '20px',
-        height: '20px',
-        borderRadius: '50%',
-        border: `2px solid ${isSelected ? 'var(--color-gold)' : 'rgba(201,168,76,0.35)'}`,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-        transition: 'all 0.3s',
-        background: isSelected ? 'rgba(201,168,76,0.1)' : 'transparent',
-      }}>
-        {isSelected && (
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            style={{
-              width: '10px',
-              height: '10px',
-              borderRadius: '50%',
-              background: 'var(--color-gold)',
-            }}
-          />
-        )}
-      </div>
-
-      {/* Icon */}
-      <span style={{ fontSize: '1.3rem' }}>{icon}</span>
-
-      <span style={{
-        fontFamily: 'var(--font-body)',
-        fontSize: '0.9rem',
-        color: isSelected ? 'var(--color-primary)' : 'var(--color-text-medium)',
-        fontWeight: isSelected ? '600' : '400',
-        transition: 'all 0.3s',
-        flex: 1,
-      }}>
-        {label}
-      </span>
-    </label>
-  );
-
-  const InputField = ({ label, id, children }) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <label
-        htmlFor={id}
-        style={{
-          fontFamily: 'var(--font-serif)',
-          fontSize: '0.6rem',
-          letterSpacing: '3px',
-          textTransform: 'uppercase',
-          color: 'var(--color-gold-dark)',
-        }}
-      >
-        {label}
-      </label>
-      {children}
-    </div>
-  );
 
   return (
     <section id="rsvp" style={{
@@ -221,6 +255,7 @@ const RSVP = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.9, delay: 0.2 }}
+          className="rsvp-form-card"
           style={{
             background: 'rgba(255,255,255,0.8)',
             backdropFilter: 'blur(20px)',
@@ -313,6 +348,21 @@ const RSVP = () => {
                 initial={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
+                {error ? (
+                  <div style={{
+                    padding: '12px 14px',
+                    borderRadius: '12px',
+                    border: '1px solid rgba(180, 60, 60, 0.25)',
+                    background: 'rgba(180, 60, 60, 0.06)',
+                    fontFamily: 'var(--font-body)',
+                    fontSize: '0.85rem',
+                    color: 'rgba(120, 30, 30, 0.9)',
+                    lineHeight: '1.6',
+                  }}>
+                    {error}
+                  </div>
+                ) : null}
+
                 {/* Name field */}
                 <InputField label="Nama Lengkap" id="rsvp-name">
                   <div style={{ position: 'relative' }}>
@@ -341,7 +391,7 @@ const RSVP = () => {
 
                 {/* Guest count */}
                 <InputField label="Jumlah Kehadiran" id="rsvp-guests">
-                  <div style={{
+                  <div className="rsvp-guest-buttons" style={{
                     display: 'flex',
                     gap: '10px',
                   }}>

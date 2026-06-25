@@ -58,7 +58,7 @@ const LoveStory = () => {
           <FloralDivider color="var(--color-gold)" opacity={0.5} />
 
           {/* Photo strip */}
-          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '2rem', flexWrap: 'wrap' }}>
+          <div className="love-story-photo-strip" style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '2rem', flexWrap: 'wrap' }}>
             {[
               "https://studio.goodchoice.id/wp-content/uploads/2025/10/Martiana-A47-scaled-1-150x150.jpg",
               "https://studio.goodchoice.id/wp-content/uploads/2025/10/Martiana-A48-scaled-1-150x150.jpg",
@@ -90,7 +90,7 @@ const LoveStory = () => {
         {/* Timeline */}
         <div style={{ position: 'relative' }}>
           {/* Vertical line */}
-          <div style={{
+          <div className="love-story-vertical-line" style={{
             position: 'absolute',
             left: '50%',
             top: 0, bottom: 0,
@@ -105,6 +105,7 @@ const LoveStory = () => {
               return (
                 <motion.div
                   key={i}
+                  className="love-story-timeline-item"
                   initial={{ opacity: 0, x: isLeft ? -30 : 30 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.3 }}
@@ -118,7 +119,7 @@ const LoveStory = () => {
                   }}
                 >
                   {/* Content card */}
-                  <div style={{
+                  <div className="love-story-content-card" style={{
                     flex: 1,
                     background: 'rgba(255,255,255,0.05)',
                     backdropFilter: 'blur(12px)',
@@ -156,7 +157,7 @@ const LoveStory = () => {
                   </div>
 
                   {/* Center dot */}
-                  <div style={{
+                  <div className="love-story-center-dot" style={{
                     width: '44px', flexShrink: 0,
                     display: 'flex', justifyContent: 'center', paddingTop: '1.5rem',
                     position: 'relative',
@@ -172,7 +173,7 @@ const LoveStory = () => {
                   </div>
 
                   {/* Spacer for opposite side */}
-                  <div style={{ flex: 1 }} />
+                  <div className="love-story-spacer" style={{ flex: 1 }} />
                 </motion.div>
               );
             })}

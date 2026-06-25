@@ -1,31 +1,104 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FloralDivider, ParangBorder, FloralCorner } from './Ornaments';
-
-const initialWishes = [
-  { name: 'Andi Saputra', message: 'Selamat menempuh hidup baru Rangga & Cinta! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah. Bahagia selalu ya!', date: '10 menit lalu', initial: 'A' },
-  { name: 'Siti & Keluarga', message: 'Selamat atas pernikahannya! Turut berbahagia. Semoga lancar acaranya dan menjadi keluarga yang harmonis dan penuh berkah.', date: '3 jam lalu', initial: 'S' },
-  { name: 'Budi Santoso', message: 'Barakallahu lakuma wa baraka alaykuma wa jamaa baynakuma fi khayrin. Semoga langgeng dan saling menjaga hingga akhir hayat!', date: '1 hari lalu', initial: 'B' },
-];
+import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from '../firebase';
 
 const avatarColors = ['#8C6B2E', '#4A3728', '#6B4F3A', '#594E47'];
 
 const Wishes = () => {
-  const [wishes, setWishes] = useState(initialWishes);
+  const [wishes, setWishes] = useState([]);
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const formatTimeAgo = useMemo(() => {
+    const rtf = new Intl.RelativeTimeFormat('id', { numeric: 'auto' });
+    return (dateValue) => {
+      if (!dateValue) return '';
+      const date = dateValue instanceof Date ? dateValue : new Date(dateValue);
+      const diffMs = date.getTime() - Date.now();
+      const diffSec = Math.round(diffMs / 1000);
+      const abs = Math.abs(diffSec);
+      if (abs < 60) return rtf.format(diffSec, 'second');
+      const diffMin = Math.round(diffSec / 60);
+      if (Math.abs(diffMin) < 60) return rtf.format(diffMin, 'minute');
+      const diffHour = Math.round(diffMin / 60);
+      if (Math.abs(diffHour) < 24) return rtf.format(diffHour, 'hour');
+      const diffDay = Math.round(diffHour / 24);
+      return rtf.format(diffDay, 'day');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!db || !isFirebaseConfigured) {
+      setWishes([
+        { name: 'Andi Saputra', message: 'Selamat menempuh hidup baru Rangga & Cinta! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah. Bahagia selalu ya!', date: '10 menit lalu', initial: 'A' },
+        { name: 'Siti & Keluarga', message: 'Selamat atas pernikahannya! Turut berbahagia. Semoga lancar acaranya dan menjadi keluarga yang harmonis dan penuh berkah.', date: '3 jam lalu', initial: 'S' },
+        { name: 'Budi Santoso', message: 'Barakallahu lakuma wa baraka alaykuma wa jamaa baynakuma fi khayrin. Semoga langgeng dan saling menjaga hingga akhir hayat!', date: '1 hari lalu', initial: 'B' },
+      ]);
+      return undefined;
+    }
+
+    const q = query(collection(db, 'wishes'), orderBy('createdAt', 'desc'), limit(60));
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const items = snap.docs.map((d) => {
+          const data = d.data();
+          const createdAt = data.createdAt?.toDate ? data.createdAt.toDate() : null;
+          const displayDate = createdAt ? formatTimeAgo(createdAt) : '';
+          const n = typeof data.name === 'string' ? data.name : '';
+          return {
+            id: d.id,
+            name: n,
+            message: typeof data.message === 'string' ? data.message : '',
+            date: displayDate,
+            initial: n ? n.trim().charAt(0).toUpperCase() : '?',
+            createdAt,
+          };
+        });
+        setWishes(items);
+      },
+      (err) => {
+        setError('Gagal memuat ucapan. Coba refresh ya.');
+        // eslint-disable-next-line no-console
+        console.error(err);
+      }
+    );
+
+    return () => unsub();
+  }, [formatTimeAgo]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || !message.trim()) return;
     setSending(true);
-    setTimeout(() => {
-      setWishes([{ name, message, date: 'Baru saja', initial: name.charAt(0).toUpperCase() }, ...wishes]);
+    setError('');
+    const payload = {
+      name: name.trim(),
+      message: message.trim(),
+      createdAt: serverTimestamp(),
+    };
+
+    try {
+      if (db && isFirebaseConfigured) {
+        await addDoc(collection(db, 'wishes'), payload);
+      } else {
+        await new Promise((r) => setTimeout(r, 700));
+        setWishes([{ name: payload.name, message: payload.message, date: 'Baru saja', initial: payload.name.charAt(0).toUpperCase() }, ...wishes]);
+      }
+
       setName('');
       setMessage('');
+    } catch (err) {
+      setError('Gagal mengirim ucapan. Coba lagi ya.');
+      // eslint-disable-next-line no-console
+      console.error(err);
+    } finally {
       setSending(false);
-    }, 800);
+    }
   };
 
   return (
@@ -66,6 +139,7 @@ const Wishes = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.1 }}
+          className="wishes-form-card"
           style={{
             background: 'rgba(255,255,255,0.8)',
             backdropFilter: 'blur(20px)',
@@ -92,6 +166,21 @@ const Wishes = () => {
           </div>
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+            {error ? (
+              <div style={{
+                padding: '12px 14px',
+                borderRadius: '12px',
+                border: '1px solid rgba(180, 60, 60, 0.25)',
+                background: 'rgba(180, 60, 60, 0.06)',
+                fontFamily: 'var(--font-body)',
+                fontSize: '0.85rem',
+                color: 'rgba(120, 30, 30, 0.9)',
+                lineHeight: '1.6',
+              }}>
+                {error}
+              </div>
+            ) : null}
+
             {/* Name field */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
               <label style={{ fontFamily: 'var(--font-serif)', fontSize: '0.58rem', letterSpacing: '3px', textTransform: 'uppercase', color: 'var(--color-gold-dark)' }}>
@@ -204,7 +293,7 @@ const Wishes = () => {
           <AnimatePresence initial={false}>
             {wishes.map((wish, i) => (
               <motion.div
-                key={`${wish.name}-${i}`}
+                key={wish.id ?? `${wish.name}-${i}`}
                 initial={{ opacity: 0, y: -16, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.4, ease: 'easeOut' }}

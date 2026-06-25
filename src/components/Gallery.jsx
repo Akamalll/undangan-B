@@ -56,7 +56,7 @@ const Gallery = () => {
         </motion.div>
 
         {/* Masonry-style Grid */}
-        <div style={{
+        <div className="gallery-grid" style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(3, 1fr)',
           gap: '10px',

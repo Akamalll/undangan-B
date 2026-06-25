@@ -370,8 +370,266 @@ textarea { resize: vertical; min-height: 100px; }
 }
 
 /* ===== RESPONSIVE ===== */
+
+/* --- Tablet & Mobile: max-width 768px --- */
+@media (max-width: 768px) {
+  :root {
+    --max-width: 100%;
+  }
+
+  body {
+    font-size: 14px;
+  }
+
+  /* Sections */
+  section {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  /* Glass card tighter padding */
+  .glass-card {
+    padding: 1.8rem 1.2rem;
+    border-radius: 18px;
+  }
+
+  /* Buttons full-width on mobile */
+  .btn-primary,
+  .btn-outline {
+    padding: 12px 24px;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+  }
+
+  /* Nav float */
+  .nav-float {
+    padding: 8px 12px;
+    gap: 2px;
+    bottom: 16px;
+    /* Prevent overflow on small screens */
+    max-width: calc(100vw - 32px);
+  }
+
+  .nav-float-item {
+    padding: 7px 10px;
+    gap: 2px;
+  }
+
+  .nav-float-item span {
+    font-size: 0.48rem;
+    letter-spacing: 0.5px;
+  }
+
+  /* Audio button */
+  .audio-btn {
+    bottom: 76px;
+    right: 14px;
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Divider */
+  .divider {
+    max-width: 220px;
+    margin: 1.5rem auto;
+  }
+}
+
+/* --- Small phones: max-width 480px --- */
 @media (max-width: 480px) {
   .nav-float-item span { display: none; }
   .nav-float { gap: 0; }
-  .nav-float-item { padding: 8px 14px; }
+  .nav-float-item { padding: 8px 12px; }
+
+  /* Audio button closer to bottom nav */
+  .audio-btn {
+    bottom: 70px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+  }
+
+  /* Toast full-width friendly */
+  .toast {
+    width: calc(100vw - 48px);
+    text-align: center;
+    font-size: 0.8rem;
+    padding: 12px 20px;
+  }
 }
+
+/* ============================
+   COMPONENT-SPECIFIC RESPONSIVE
+   ============================ */
+
+/* --- Cover Section --- */
+@media (max-width: 768px) {
+  /* Fix iOS backgroundAttachment:fixed fallback */
+  #cover > div:first-child {
+    background-attachment: scroll !important;
+  }
+}
+
+/* --- Countdown Section --- */
+@media (max-width: 768px) {
+  #countdown > div:first-child {
+    background-attachment: scroll !important;
+  }
+}
+
+/* --- LoveStory Timeline --- */
+@media (max-width: 600px) {
+  /* Collapse timeline to single column */
+  .love-story-timeline-item {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .love-story-center-dot {
+    display: none !important;
+  }
+
+  .love-story-spacer {
+    display: none !important;
+  }
+
+  .love-story-content-card {
+    border-radius: 12px !important;
+    width: 100% !important;
+  }
+
+  .love-story-vertical-line {
+    left: 0 !important;
+    display: none;
+  }
+
+  /* Photo strip wrap tighter */
+  .love-story-photo-strip {
+    gap: 6px !important;
+  }
+
+  .love-story-photo-strip > div {
+    width: 52px !important;
+    height: 52px !important;
+  }
+}
+
+/* --- Gallery Grid --- */
+@media (max-width: 600px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .gallery-grid > div[style*="span 2"] {
+    grid-column: span 2 !important;
+  }
+}
+
+/* --- Gifts Bank Grid --- */
+@media (max-width: 480px) {
+  .gifts-bank-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* --- Verse Photo --- */
+@media (max-width: 480px) {
+  .verse-photo-container {
+    width: 190px !important;
+    height: 240px !important;
+  }
+
+  .verse-swirl-left,
+  .verse-swirl-right {
+    display: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .verse-photo-container {
+    width: 160px !important;
+    height: 200px !important;
+  }
+}
+
+/* --- BrideGroom Photo --- */
+@media (max-width: 480px) {
+  .bride-groom-photo {
+    width: 150px !important;
+    height: 150px !important;
+  }
+}
+
+/* --- RSVP / Wishes Form Card --- */
+@media (max-width: 480px) {
+  .rsvp-form-card,
+  .wishes-form-card {
+    padding: 1.5rem 1rem !important;
+    border-radius: 18px !important;
+  }
+
+  /* Guest count buttons row */
+  .rsvp-guest-buttons {
+    gap: 6px !important;
+  }
+}
+
+/* --- Live & Countdown backgroundAttachment fix on iOS --- */
+@media (max-width: 768px) {
+  #live > div:first-child,
+  #countdown > div:first-child,
+  .parallax-bg {
+    background-attachment: scroll !important;
+  }
+}
+
+/* --- EventDetails cards side by side on wider screens --- */
+@media (min-width: 700px) {
+  .event-cards-wrapper {
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 1.5rem !important;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .event-cards-wrapper > div {
+    flex: 1;
+    min-width: 280px;
+    max-width: 340px !important;
+  }
+}
+
+/* --- Closing Section text scaling --- */
+@media (max-width: 480px) {
+  #closing .closing-text {
+    padding: 3rem 1.2rem !important;
+  }
+
+  #closing p[style*="maxWidth"] {
+    max-width: 100% !important;
+    font-size: 0.9rem;
+  }
+}
+
+/* --- Prevent horizontal scroll on all screens --- */
+* {
+  max-width: 100%;
+}
+
+img, canvas, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- Safe area insets for notch phones --- */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .nav-float {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .audio-btn {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 60px);
+  }
+}
+
